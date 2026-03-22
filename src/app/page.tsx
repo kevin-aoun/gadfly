@@ -1,65 +1,71 @@
-import Image from "next/image";
+"use client"
+
+import dynamic from "next/dynamic"
+import { Suspense, useState } from "react"
+import { Palette } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { SetupForm } from "@/components/setup/setup-form"
+import { AccentColorPicker, DEFAULT_ACCENT } from "@/components/setup/color-picker"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+const Orb = dynamic(
+  () => import("@/components/ui/orb").then((mod) => mod.Orb),
+  { ssr: false, loading: () => <div className="bg-primary/20 size-24 animate-pulse rounded-full" /> }
+)
 
 export default function Home() {
+  const [accentColors, setAccentColors] = useState<[string, string]>(DEFAULT_ACCENT)
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="relative flex flex-1 flex-col items-center px-4 py-16 sm:px-6 sm:py-24">
+      {/* Accent color picker — top right corner */}
+      <div className="absolute right-4 top-4 sm:right-6">
+        <Popover>
+          <PopoverTrigger className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs transition-colors">
+            <Palette className="size-3.5" />
+            <span
+              className="size-4 rounded-full ring-1 ring-white/20"
+              style={{
+                background: `linear-gradient(135deg, ${accentColors[0]} 50%, ${accentColors[1]} 50%)`,
+              }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-64">
+            <AccentColorPicker colors={accentColors} onChange={setAccentColors} />
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <div className="mb-12 text-center">
+        <div className="mx-auto mb-4 h-[120px] w-[120px] overflow-hidden rounded-full">
+          <Suspense fallback={<div className="bg-primary/20 size-24 animate-pulse rounded-full" />}>
+            <Orb agentState={null} colors={accentColors} seed={42} />
+          </Suspense>
         </div>
-      </main>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger>
+              <h1 className="text-3xl font-bold tracking-tight decoration-primary/30 decoration-dotted underline-offset-4 hover:underline sm:text-4xl">
+                Gadfly
+              </h1>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-xs text-center">
+              Named after Socrates, who called himself the &quot;gadfly&quot; of Athens
+              &mdash; a persistent questioner who stung people into thinking harder.
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <p className="text-muted-foreground mx-auto mt-3 max-w-md text-lg">
+          Explain concepts out loud. Discover what you actually know — and what
+          you don&apos;t.
+        </p>
+      </div>
+      <SetupForm accentColors={accentColors} onAccentChange={setAccentColors} />
     </div>
-  );
+  )
 }

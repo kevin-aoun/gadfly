@@ -39,3 +39,17 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# evals
+/evals/results/
+
+#docs
+/docs
+
+# sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# drizzle
+/drizzle
